@@ -1,0 +1,21 @@
+from langgraph.graph import StateGraph, START, END
+from src.langgraphagenticai.state.state import State
+from src.langgraphagenticai.nodes.basic_chatbot_node import BasicChatbotNode
+
+
+class GraphBuilder:
+    def __init__(self, model):
+        self.llm = model
+        self.graph_builder = StateGraph(State)
+
+    def basic_Chatbot_build_gaph(self):
+        self.basic_chatbot_node = BasicChatbotNode(self.llm)
+        self.graph_builder.add_node("Chatbot", self.basic_chatbot_node.process)
+        self.graph_builder.add_edge(START, "Chatbot")
+        self.graph_builder.add_edge("Chatbot", END)
+
+    def setup_graph(self, usecase):
+        if usecase == "Basic Chatbot":
+            self.basic_Chatbot_build_gaph()
+            return self.graph_builder.compile()
+        raise ValueError(f"Unsupported use case: {usecase}")
